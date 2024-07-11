@@ -6,14 +6,14 @@ namespace DynaFunctor.Infrastructure.Data
 {
     public class QueryService : IQueryService
     {
-        public List<DataEntry> LoadData(string sql, string connectionString)
+        public List<DataEntry> LoadData(Query query)
         {
             var data = new List<DataEntry>();
 
-            using (var connection = new SqlConnection(connectionString))
+            using (var connection = new SqlConnection(query.ConnectionString))
             {
                 connection.Open();
-                using (var command = new SqlCommand(sql, connection))
+                using (var command = new SqlCommand(query.Sql, connection))
                 {
                     using (var reader = command.ExecuteReader())
                     {

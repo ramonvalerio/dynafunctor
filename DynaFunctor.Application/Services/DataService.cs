@@ -1,7 +1,8 @@
-﻿using DynaFunctor.Application.Interfaces;
+﻿using System.Collections.Generic;
+using DynaFunctor.Application.Interfaces;
+using DynaFunctor.Domain.Entities;
 using DynaFunctor.Domain.Services;
 using DynaFunctor.Domain.ValueObjects;
-using DynaFunctor.Domain.Entities;
 
 namespace DynaFunctor.Application.Services
 {
@@ -22,15 +23,17 @@ namespace DynaFunctor.Application.Services
 
         public List<CalculationResult> CalculateResults(string expression)
         {
-            var connectionString1 = "your_connection_string_1";
-            var connectionString2 = "your_connection_string_2";
-
-            var queries = new List<(string Sql, string ConnectionString)>
+            var queries = new List<Query>
             {
-                ("SELECT Date, Value FROM Production1", connectionString1),
-                ("SELECT Date, Value FROM Production2", connectionString2),
+                new Query("SELECT Date, Value FROM Production1", "your_connection_string_1"),
+                new Query("SELECT Date, Value FROM Production2", "your_connection_string_2"),
             };
 
+            return CalculateResultsWithQueries(queries, expression);
+        }
+
+        public List<CalculationResult> CalculateResultsWithQueries(List<Query> queries, string expression)
+        {
             var rawDataList = new List<RawData>
             {
                 new RawData(1, "Production1"),
@@ -40,9 +43,9 @@ namespace DynaFunctor.Application.Services
             // Load data for each RawData
             foreach (var rawData in rawDataList)
             {
-                foreach (var (sql, connectionString) in queries)
+                foreach (var query in queries)
                 {
-                    var data = _queryService.LoadData(sql, connectionString);
+                    var data = _queryService.LoadData(query);
                     rawData.AddEntries(data);
                 }
                 rawData.MergeEntries();
