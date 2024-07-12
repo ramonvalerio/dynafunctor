@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using DynaFunctor.Application.Interfaces;
+﻿using DynaFunctor.Application.Interfaces;
 using DynaFunctor.Domain.Entities;
 using DynaFunctor.Domain.Services;
 using DynaFunctor.Domain.ValueObjects;
