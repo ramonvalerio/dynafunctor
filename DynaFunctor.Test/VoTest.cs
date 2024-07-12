@@ -1,5 +1,6 @@
 using DynaFunctor.Domain.Entities;
 using DynaFunctor.Domain.Services;
+using DynaFunctor.Infrastructure.Repositories;
 using DynaFunctor.Infrastructure.Services;
 using Moq;
 
@@ -11,11 +12,10 @@ namespace DynaFunctor.Test
         public void CalculateVo_ShouldReturnExpectedResults()
         {
             // Arrange
+            var variableRepository = new VariableRepository();
+            variableRepository.AddVariable(new Variable("Vo", "Value * 0.6"));
             var mockQueryService = new Mock<IQueryService>();
-            var calculatorService = new CalculatorService();
-
-            // Add the variable Vo to the calculator service
-            calculatorService.AddVariable("Vo", "Value * 0.6");
+            var calculatorService = new CalculatorService(variableRepository);
 
             var dataEntries1 = new List<DataEntry>
             {

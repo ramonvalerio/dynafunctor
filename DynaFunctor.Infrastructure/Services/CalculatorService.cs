@@ -1,22 +1,29 @@
 ﻿using DynaFunctor.Domain.Entities;
+using DynaFunctor.Domain.Repositories;
 using DynaFunctor.Domain.Services;
 using DynaFunctor.Domain.ValueObjects;
 using NCalc;
+using System.Text.RegularExpressions;
 
 namespace DynaFunctor.Infrastructure.Services
 {
     public class CalculatorService : ICalculatorService
     {
+        private readonly IVariableRepository _variableRepository;
         private readonly List<Variable> _variables;
 
-        public CalculatorService()
+        public CalculatorService(IVariableRepository variableRepository)
         {
             _variables = new List<Variable>();
+            _variableRepository = variableRepository;
         }
 
         public List<CalculationResult> CalculateResults(List<RawData> rawDataList, Variable variable)
         {
             var results = new List<CalculationResult>();
+
+            // Extract and add all variables from the main expression
+            ExtractAndAddVariables(variable.Expression);
 
             foreach (var rawData in rawDataList)
             {
@@ -29,9 +36,11 @@ namespace DynaFunctor.Infrastructure.Services
                 {
                     var e = new Expression(variable.Expression);
 
-                    foreach (var x in _variables)
+                    foreach (var v in _variables)
                     {
-                        e.Parameters[x.Name] = Evaluate(x, data);
+                        // Evaluate the expression for each variable
+                        var evaluatedValue = Evaluate(v, data);
+                        e.Parameters[v.Name] = evaluatedValue;
                     }
 
                     results.Add(new CalculationResult
@@ -45,16 +54,30 @@ namespace DynaFunctor.Infrastructure.Services
             return results;
         }
 
-        public void AddVariable(string name, string expression)
-        {
-            _variables.Add(new Variable(name, expression));
-        }
-
         public double Evaluate(Variable variable, DataEntry entry)
         {
             var e = new Expression(variable.Expression);
             e.Parameters["Value"] = entry.Value;
             return (double)e.Evaluate();
+        }
+
+        private void AddVariable(string name, string expression)
+        {
+            _variables.Add(new Variable(name, expression));
+        }
+
+        private void ExtractAndAddVariables(string expression)
+        {
+            var matches = Regex.Matches(expression, @"\b[a-zA-Z_][a-zA-Z0-9_]*\b");
+            foreach (Match match in matches)
+            {
+                var variableName = match.Value;
+                if (!_variables.Any(v => v.Name == variableName))
+                {
+                    var variable = _variableRepository.GetVariable(variableName);
+                    AddVariable(variable.Name, variable.Expression);
+                }
+            }
         }
     }
 }

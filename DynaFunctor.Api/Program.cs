@@ -1,7 +1,9 @@
 using DynaFunctor.Application.Interfaces;
 using DynaFunctor.Application.Services;
+using DynaFunctor.Domain.Repositories;
 using DynaFunctor.Domain.Services;
 using DynaFunctor.Infrastructure.Data;
+using DynaFunctor.Infrastructure.Repositories;
 using DynaFunctor.Infrastructure.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,6 +19,7 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<ICalculatorService, CalculatorService>();
 builder.Services.AddScoped<IQueryService, QueryService>();
 builder.Services.AddScoped<IDataService, DataService>();
+builder.Services.AddScoped<IVariableRepository, VariableRepository>();
 
 var app = builder.Build();
 

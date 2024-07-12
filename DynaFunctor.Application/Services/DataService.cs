@@ -16,8 +16,8 @@ namespace DynaFunctor.Application.Services
             _queryService = queryService;
 
             // Add example variables
-            _calculatorService.AddVariable("Vo", "Value * 0.6");
-            _calculatorService.AddVariable("Vw", "Value * 0.4");
+            //_calculatorService.AddVariable("Vo", "Value * 0.6");
+            //_calculatorService.AddVariable("Vw", "Value * 0.4");
         }
 
         public List<CalculationResult> CalculateResults(Variable variable)
