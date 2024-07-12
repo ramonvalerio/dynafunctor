@@ -1,0 +1,55 @@
+using DynaFunctor.Domain.Entities;
+using DynaFunctor.Domain.Services;
+using DynaFunctor.Infrastructure.Services;
+using Moq;
+
+namespace DynaFunctor.Test
+{
+    public class CalculatorServiceTest
+    {
+        [Fact]
+        public void CalculateVo_ShouldReturnExpectedResults()
+        {
+            // Arrange
+            var mockQueryService = new Mock<IQueryService>();
+            var calculatorService = new CalculatorService();
+
+            // Add the variable Vo to the calculator service
+            calculatorService.AddVariable("Vo", "Value * 0.6");
+
+            var dataEntries1 = new List<DataEntry>
+            {
+                new DataEntry(new DateTime(2024, 1, 1), 1000),
+                new DataEntry(new DateTime(2024, 1, 2), 1100),
+                new DataEntry(new DateTime(2024, 1, 3), 1200)
+            };
+
+            var query1 = new Query("SELECT Date, Value FROM Production1", "your_connection_string_1");
+            mockQueryService.Setup(q => q.LoadData(It.IsAny<Query>())).Returns(dataEntries1);
+
+            var rawDataList = new List<RawData>
+            {
+                new RawData(1, "Production1", "bbl")
+            };
+
+            // Load data for each RawData
+            foreach (var rawData in rawDataList)
+            {
+                var data = mockQueryService.Object.LoadData(query1);
+                rawData.Load(data);
+                rawData.MergeEntries();
+            }
+
+            // Act
+            var expression = "Vo";
+            var results = calculatorService.CalculateResults(rawDataList, expression);
+
+            // Assert
+            Assert.NotNull(results);
+            Assert.Equal(3, results.Count);
+            Assert.Equal(600, results[0].Value); // 1000 * 0.6
+            Assert.Equal(660, results[1].Value); // 1100 * 0.6
+            Assert.Equal(720, results[2].Value); // 1200 * 0.6
+        }
+    }
+}
