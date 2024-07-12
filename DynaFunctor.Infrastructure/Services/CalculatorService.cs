@@ -14,11 +14,6 @@ namespace DynaFunctor.Infrastructure.Services
             _variables = new List<Variable>();
         }
 
-        public void AddVariable(string name, string expression)
-        {
-            _variables.Add(new Variable(name, expression));
-        }
-
         public List<CalculationResult> CalculateResults(List<RawData> rawDataList, string expression)
         {
             var results = new List<CalculationResult>();
@@ -30,19 +25,18 @@ namespace DynaFunctor.Infrastructure.Services
                     throw new InvalidOperationException($"RawData with ID {rawData.Id} is not loaded.");
                 }
 
-                foreach (var entry in rawData.Entries)
+                foreach (var data in rawData.Data)
                 {
                     var e = new Expression(expression);
 
                     foreach (var variable in _variables)
                     {
-                        e.Parameters[variable.Name] = variable.Evaluate(entry);
+                        e.Parameters[variable.Name] = Evaluate(variable, data);
                     }
 
                     results.Add(new CalculationResult
                     {
-                        Id = rawData.Id,
-                        Date = entry.Date,
+                        Date = data.Date,
                         Value = (double)e.Evaluate()
                     });
                 }
@@ -51,23 +45,16 @@ namespace DynaFunctor.Infrastructure.Services
             return results;
         }
 
-        private class Variable
+        public void AddVariable(string name, string expression)
         {
-            public string Name { get; }
-            public string Expression { get; }
+            _variables.Add(new Variable(name, expression));
+        }
 
-            public Variable(string name, string expression)
-            {
-                Name = name;
-                Expression = expression;
-            }
-
-            public double Evaluate(DataEntry entry)
-            {
-                var e = new Expression(Expression);
-                e.Parameters["Value"] = entry.Value;
-                return (double)e.Evaluate();
-            }
+        public double Evaluate(Variable variable, DataEntry entry)
+        {
+            var e = new Expression(variable.Expression);
+            e.Parameters["Value"] = entry.Value;
+            return (double)e.Evaluate();
         }
     }
 }

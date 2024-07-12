@@ -35,8 +35,8 @@ namespace DynaFunctor.Application.Services
         {
             var rawDataList = new List<RawData>
             {
-                new RawData(1, "Production1"),
-                new RawData(2, "Production2"),
+                new RawData(1, "Production1", "bbl"),
+                new RawData(2, "Production2", "bbl"),
             };
 
             // Load data for each RawData
@@ -45,7 +45,7 @@ namespace DynaFunctor.Application.Services
                 foreach (var query in queries)
                 {
                     var data = _queryService.LoadData(query);
-                    rawData.AddEntries(data);
+                    rawData.Load(data);
                 }
                 rawData.MergeEntries();
             }
