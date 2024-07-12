@@ -5,7 +5,7 @@ namespace DynaFunctor.Application.Interfaces
 {
     public interface IDataService
     {
-        List<CalculationResult> CalculateResults(string expression);
-        List<CalculationResult> CalculateResultsWithQueries(List<Query> queries, string expression);
+        List<CalculationResult> CalculateResults(Variable variable);
+        List<CalculationResult> CalculateResultsWithQueries(List<Query> queries, Variable variable);
     }
 }

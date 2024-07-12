@@ -5,17 +5,18 @@ using Moq;
 
 namespace DynaFunctor.Test
 {
-    public class CalculatorServiceTest
+    public class QbTest
     {
         [Fact]
-        public void CalculateVo_ShouldReturnExpectedResults()
+        public void CalculateQb_ShouldReturnExpectedResults()
         {
             // Arrange
             var mockQueryService = new Mock<IQueryService>();
             var calculatorService = new CalculatorService();
 
-            // Add the variable Vo to the calculator service
+            // Add the variables Vo and Vw to the calculator service
             calculatorService.AddVariable("Vo", "Value * 0.6");
+            calculatorService.AddVariable("Vw", "Value * 0.4");
 
             var dataEntries1 = new List<DataEntry>
             {
@@ -41,15 +42,15 @@ namespace DynaFunctor.Test
             }
 
             // Act
-            var expression = "Vo";
-            var results = calculatorService.CalculateResults(rawDataList, expression);
+            var variable = new Variable("Qb", "Vo + Vw");
+            var results = calculatorService.CalculateResults(rawDataList, variable);
 
             // Assert
             Assert.NotNull(results);
             Assert.Equal(3, results.Count);
-            Assert.Equal(600, results[0].Value); // 1000 * 0.6
-            Assert.Equal(660, results[1].Value); // 1100 * 0.6
-            Assert.Equal(720, results[2].Value); // 1200 * 0.6
+            Assert.Equal(1000, results[0].Value); // 1000 * 0.6 + 1000 * 0.4
+            Assert.Equal(1100, results[1].Value); // 1100 * 0.6 + 1100 * 0.4
+            Assert.Equal(1200, results[2].Value); // 1200 * 0.6 + 1200 * 0.4
         }
     }
 }

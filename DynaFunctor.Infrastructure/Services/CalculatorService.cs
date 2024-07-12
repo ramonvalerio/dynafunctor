@@ -14,7 +14,7 @@ namespace DynaFunctor.Infrastructure.Services
             _variables = new List<Variable>();
         }
 
-        public List<CalculationResult> CalculateResults(List<RawData> rawDataList, string expression)
+        public List<CalculationResult> CalculateResults(List<RawData> rawDataList, Variable variable)
         {
             var results = new List<CalculationResult>();
 
@@ -27,11 +27,11 @@ namespace DynaFunctor.Infrastructure.Services
 
                 foreach (var data in rawData.Data)
                 {
-                    var e = new Expression(expression);
+                    var e = new Expression(variable.Expression);
 
-                    foreach (var variable in _variables)
+                    foreach (var x in _variables)
                     {
-                        e.Parameters[variable.Name] = Evaluate(variable, data);
+                        e.Parameters[x.Name] = Evaluate(x, data);
                     }
 
                     results.Add(new CalculationResult

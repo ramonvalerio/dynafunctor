@@ -1,7 +1,6 @@
 ﻿using DynaFunctor.Application.Interfaces;
 using DynaFunctor.Domain.Entities;
 using Microsoft.AspNetCore.Mvc;
-using System.Collections.Generic;
 
 namespace DynaFunctor.Api.Controllers
 {
@@ -20,7 +19,9 @@ namespace DynaFunctor.Api.Controllers
         [Route("calculate")]
         public IActionResult Calculate([FromQuery] string expression)
         {
-            var results = _dataService.CalculateResults(expression);
+            var variable = new Variable("variable1", expression);
+
+            var results = _dataService.CalculateResults(variable);
             return Ok(results);
         }
 
@@ -29,8 +30,10 @@ namespace DynaFunctor.Api.Controllers
         [Route("calculate")]
         public IActionResult CalculateWithQueries([FromBody] List<Query> queries, [FromQuery] string expression)
         {
+            var variable = new Variable("variable1", expression);
+
             // Utilize as queries dinâmicas para carregar dados e calcular os resultados
-            var results = _dataService.CalculateResultsWithQueries(queries, expression);
+            var results = _dataService.CalculateResultsWithQueries(queries, variable);
             return Ok(results);
         }
     }

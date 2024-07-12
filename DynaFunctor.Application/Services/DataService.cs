@@ -20,7 +20,7 @@ namespace DynaFunctor.Application.Services
             _calculatorService.AddVariable("Vw", "Value * 0.4");
         }
 
-        public List<CalculationResult> CalculateResults(string expression)
+        public List<CalculationResult> CalculateResults(Variable variable)
         {
             var queries = new List<Query>
             {
@@ -28,10 +28,10 @@ namespace DynaFunctor.Application.Services
                 new Query("SELECT Date, Value FROM Production2", "your_connection_string_2"),
             };
 
-            return CalculateResultsWithQueries(queries, expression);
+            return CalculateResultsWithQueries(queries, variable);
         }
 
-        public List<CalculationResult> CalculateResultsWithQueries(List<Query> queries, string expression)
+        public List<CalculationResult> CalculateResultsWithQueries(List<Query> queries, Variable variable)
         {
             var rawDataList = new List<RawData>
             {
@@ -50,7 +50,7 @@ namespace DynaFunctor.Application.Services
                 rawData.MergeEntries();
             }
 
-            return _calculatorService.CalculateResults(rawDataList, expression);
+            return _calculatorService.CalculateResults(rawDataList, variable);
         }
     }
 }
