@@ -22,7 +22,6 @@ namespace DynaFunctor.Infrastructure.Services
         {
             var results = new List<CalculationResult>();
 
-            // Extract and add all variables from the main expression
             ExtractAndAddVariables(variable.Expression);
 
             foreach (var rawData in rawDataList)
@@ -61,9 +60,9 @@ namespace DynaFunctor.Infrastructure.Services
             return (double)e.Evaluate();
         }
 
-        private void AddVariable(string name, string expression)
+        private void AddVariable(Variable variable)
         {
-            _variables.Add(new Variable(name, expression));
+            _variables.Add(variable);
         }
 
         private void ExtractAndAddVariables(string expression)
@@ -75,7 +74,7 @@ namespace DynaFunctor.Infrastructure.Services
                 if (!_variables.Any(v => v.Name == variableName))
                 {
                     var variable = _variableRepository.GetVariable(variableName);
-                    AddVariable(variable.Name, variable.Expression);
+                    AddVariable(variable);
                 }
             }
         }
